@@ -22,6 +22,7 @@ cargo run -- hello.preem
 
 ```
 just_int_preem x = 10;
+just_string_preem greeting = "hi choom";
 ```
 
 ### printing
@@ -36,10 +37,16 @@ boom("hello choom");
 ### math
 
 `+` `-` `*` `/` with normal precedence (`*` `/` bind tighter than `+` `-`).
+math only works on `just_int_preem`, choom.
 
 ```
-boom(2 + 3 * 4);   // 14
-boom(10 - 6 / 2);  // 7
+boom(2 + 3 * 4);
+boom(10 - 6 / 2);
+```
+
+```
+14
+7
 ```
 
 ## planned keywords

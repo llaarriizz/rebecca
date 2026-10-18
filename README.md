@@ -16,7 +16,7 @@ cargo run -- hello.preem
 | `just_int_preem` | int |
 | `just_float_preem` | float (parsed, not evaluated yet) |
 | `just_bool_preem` | bool (parsed, not evaluated yet) |
-| `just_string_preem` | string (parsed, not evaluated yet) |
+| `just_string_preem` | string |
 
 ### variables
 
@@ -26,10 +26,11 @@ just_int_preem x = 10;
 
 ### printing
 
-`boom` is print. takes an expression, prints it.
+`boom` is print. takes an expression, prints it. strings go in `" "`.
 
 ```
 boom(x + 5);
+boom("hello choom");
 ```
 
 ### math
@@ -62,11 +63,12 @@ just_int_preem x = 10;
 just_int_preem y = 32;
 boom(x + y);
 boom(x * y - 2);
+boom("strings work now choom");
 ```
 
 ```
 $ cargo run -- hello.preem
 42
 318
+strings work now choom
 ```
->>>>>>> master

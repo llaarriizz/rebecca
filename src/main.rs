@@ -24,9 +24,15 @@ fn main() {
     //read the entire file into a String
     let source = fs::read_to_string(filename).expect("Could not read the file");
 
-    let lexer = Token::lexer(&source);
+    let mut lexer = Token::lexer(&source);
 
-    let tokens: Vec<Token> = lexer.map(|token| token.unwrap()).collect();
+    let mut tokens: Vec<Token> = Vec::new();
+    while let Some(token) = lexer.next() {
+        match token {
+            Ok(token) => tokens.push(token),
+            Err(_) => panic!("Couldn't read '{}' choom!", &source[lexer.span()]),
+        }
+    }
 
     let mut parser = Parser::new(tokens);
 

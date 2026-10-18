@@ -2,3 +2,7 @@ just_int_preem x = 10;
 just_int_preem y = 32;
 boom(x + y);
 boom(x * y - 2);
+boom("----------------");
+boom("strings work now choom");
+just_string_preem str = "hello";
+boom(str);

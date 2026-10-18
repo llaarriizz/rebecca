@@ -3,6 +3,7 @@ use crate::lexing::Token;
 #[derive(Debug)]
 pub enum Expression {
     Number(i32),
+    StringLiteral(String),
     Identifier(String),
 
     Binary {
@@ -191,6 +192,13 @@ impl Parser {
                 self.advance();
 
                 Expression::Number(value)
+            }
+
+            Some(Token::StringLiteral(value)) => {
+                let value = value.clone();
+                self.advance();
+
+                Expression::StringLiteral(value)
             }
 
             Some(Token::Identifier(name)) => {

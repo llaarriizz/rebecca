@@ -31,6 +31,9 @@ pub enum Token {
     #[regex("[0-9]+", |lex| lex.slice().parse::<i32>().unwrap())]
     Number(i32),
 
+    #[regex(r#""[^"]*""#, |lex| lex.slice()[1..lex.slice().len() - 1].to_string())]
+    StringLiteral(String),
+
     #[token("=")]
     Equals,
 

@@ -1,9 +1,25 @@
 use crate::lexing::Token;
 use crate::parser::{Expression, Statement};
 use std::collections::HashMap;
+use std::fmt;
+
+#[derive(Debug, Clone)]
+pub enum Value {
+    Int(i32),
+    Str(String),
+}
+
+impl fmt::Display for Value {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Value::Int(number) => write!(f, "{}", number),
+            Value::Str(text) => write!(f, "{}", text),
+        }
+    }
+}
 
 pub struct Interpreter {
-    variables: HashMap<String, i32>,
+    variables: HashMap<String, Value>,
 }
 
 impl Interpreter {
@@ -39,14 +55,16 @@ impl Interpreter {
         }
     }
 
-    fn evaluate(&self, expression: Expression) -> i32 {
+    fn evaluate(&self, expression: Expression) -> Value {
         match expression {
-            Expression::Number(number) => number,
+            Expression::Number(number) => Value::Int(number),
+
+            Expression::StringLiteral(text) => Value::Str(text),
 
             Expression::Identifier(name) => {
-                *self
-                    .variables
+                self.variables
                     .get(&name)
+                    .cloned()
                     .unwrap_or_else(|| panic!("Variable '{}' does not exist choom!", name))
             }
 
@@ -58,15 +76,19 @@ impl Interpreter {
                 let left = self.evaluate(*left);
                 let right = self.evaluate(*right);
 
+                let (Value::Int(left), Value::Int(right)) = (left, right) else {
+                    panic!("choom you can only do math on just_int_preem values!");
+                };
+
                 match operator {
-                    Token::Plus => left + right,
-                    Token::Minus => left - right,
-                    Token::Multiply => left * right,
+                    Token::Plus => Value::Int(left + right),
+                    Token::Minus => Value::Int(left - right),
+                    Token::Multiply => Value::Int(left * right),
                     Token::Divide => {
                         if right == 0 {
                             panic!("choom you can't divide by zero!");
                         }
-                        left / right
+                        Value::Int(left / right)
                     }
                     other => panic!("Unknown operator {:?} choom!", other),
                 }

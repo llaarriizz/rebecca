@@ -1,3 +1,4 @@
+use crate::lexing::Token;
 use crate::parser::{Expression, Statement};
 use std::collections::HashMap;
 
@@ -12,7 +13,13 @@ impl Interpreter {
         }
     }
 
-    pub fn execute(&mut self, statement: Statement) {
+    pub fn execute(&mut self, statements: Vec<Statement>) {
+        for statement in statements {
+            self.execute_statement(statement);
+        }
+    }
+
+    fn execute_statement(&mut self, statement: Statement) {
         match statement {
             Statement::VariableDeclaration {
                 var_type: _,
@@ -37,10 +44,33 @@ impl Interpreter {
             Expression::Number(number) => number,
 
             Expression::Identifier(name) => {
-                *self.variables.get(&name).expect("Variable does not exist")
+                *self
+                    .variables
+                    .get(&name)
+                    .unwrap_or_else(|| panic!("Variable '{}' does not exist choom!", name))
             }
 
-            _ => panic!("Expression not supported yet"),
+            Expression::Binary {
+                left,
+                operator,
+                right,
+            } => {
+                let left = self.evaluate(*left);
+                let right = self.evaluate(*right);
+
+                match operator {
+                    Token::Plus => left + right,
+                    Token::Minus => left - right,
+                    Token::Multiply => left * right,
+                    Token::Divide => {
+                        if right == 0 {
+                            panic!("choom you can't divide by zero!");
+                        }
+                        left / right
+                    }
+                    other => panic!("Unknown operator {:?} choom!", other),
+                }
+            }
         }
     }
 }

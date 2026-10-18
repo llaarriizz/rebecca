@@ -15,6 +15,7 @@ pub enum Expression {
 #[derive(Debug)]
 pub enum Statement {
     VariableDeclaration {
+        #[allow(dead_code)]
         var_type: Token,
         name: String,
         value: Expression,
@@ -36,40 +37,52 @@ impl Parser {
         }
     }
 
-    fn current(&self) -> &Token {
-        &self.tokens[self.position]
+    fn current(&self) -> Option<&Token> {
+        self.tokens.get(self.position)
     }
 
     fn advance(&mut self) {
         self.position += 1;
     }
 
-    pub fn parse(&mut self) -> Statement {
+    pub fn parse(&mut self) -> Vec<Statement> {
+        let mut statements = Vec::new();
+
+        while self.current().is_some() {
+            statements.push(self.parse_statement());
+        }
+
+        statements
+    }
+
+    fn parse_statement(&mut self) -> Statement {
         match self.current() {
-            Token::Boom => self.parse_boom(),
+            Some(Token::Boom) => self.parse_boom(),
 
-            Token::Int | Token::Float | Token::Bool | Token::String => self.parse_variable(),
+            Some(Token::Int) | Some(Token::Float) | Some(Token::Bool) | Some(Token::String) => {
+                self.parse_variable()
+            }
 
-            _ => panic!("Unexpected token"),
+            other => panic!("Unexpected token {:?} choom!", other),
         }
     }
 
     fn parse_variable(&mut self) -> Statement {
         // Get the type: just_int_preem
-        let var_type = self.current().clone();
+        let var_type = self.current().unwrap().clone();
         self.advance();
 
         // Get the variable name: x
         let name = match self.current() {
-            Token::Identifier(name) => name.clone(),
-            _ => panic!("Expected an identifier u dumbass"),
+            Some(Token::Identifier(name)) => name.clone(),
+            other => panic!("Expected an identifier got {:?} u dumbass", other),
         };
         self.advance();
 
         // Expect =
         match self.current() {
-            Token::Equals => {}
-            _ => panic!("Expected '=' like come on"),
+            Some(Token::Equals) => {}
+            other => panic!("Expected '=' like come on, got {:?}", other),
         };
         self.advance();
 
@@ -78,9 +91,10 @@ impl Parser {
 
         // Expect ;
         match self.current() {
-            Token::Semicolon => {}
-            _ => panic!("Expected ';' not python choom"),
+            Some(Token::Semicolon) => {}
+            other => panic!("Expected ';' not python choom, got {:?}", other),
         };
+        self.advance();
 
         Statement::VariableDeclaration {
             var_type,
@@ -95,8 +109,8 @@ impl Parser {
 
         // (
         match self.current() {
-            Token::LeftParen => {}
-            _ => panic!("Expected '(' after boom"),
+            Some(Token::LeftParen) => {}
+            other => panic!("Expected '(' after boom, got {:?}", other),
         };
         self.advance();
 
@@ -105,37 +119,102 @@ impl Parser {
 
         // )
         match self.current() {
-            Token::RightParen => {}
-            _ => panic!("Expected ')' after boom expression"),
+            Some(Token::RightParen) => {}
+            other => panic!("Expected ')' after boom expression, got {:?}", other),
         };
         self.advance();
 
         // ;
         match self.current() {
-            Token::Semicolon => {}
-            _ => panic!("Expected ';' after boom"),
+            Some(Token::Semicolon) => {}
+            other => panic!("Expected ';' after boom, got {:?}", other),
         };
+        self.advance();
 
         Statement::Boom(expression)
     }
 
     fn parse_expression(&mut self) -> Expression {
+        self.parse_term()
+    }
+
+    fn parse_term(&mut self) -> Expression {
+        let mut left = self.parse_factor();
+
+        loop {
+            match self.current() {
+                Some(Token::Plus) | Some(Token::Minus) => {
+                    let operator = self.current().unwrap().clone();
+                    self.advance();
+                    let right = self.parse_factor();
+
+                    left = Expression::Binary {
+                        left: Box::new(left),
+                        operator,
+                        right: Box::new(right),
+                    };
+                }
+                _ => break,
+            }
+        }
+
+        left
+    }
+
+    fn parse_factor(&mut self) -> Expression {
+        let mut left = self.parse_primary();
+
+        loop {
+            match self.current() {
+                Some(Token::Multiply) | Some(Token::Divide) => {
+                    let operator = self.current().unwrap().clone();
+                    self.advance();
+                    let right = self.parse_primary();
+
+                    left = Expression::Binary {
+                        left: Box::new(left),
+                        operator,
+                        right: Box::new(right),
+                    };
+                }
+                _ => break,
+            }
+        }
+
+        left
+    }
+
+    fn parse_primary(&mut self) -> Expression {
         match self.current() {
-            Token::Number(number) => {
+            Some(Token::Number(number)) => {
                 let value = *number;
                 self.advance();
 
                 Expression::Number(value)
             }
 
-            Token::Identifier(name) => {
+            Some(Token::Identifier(name)) => {
                 let name = name.clone();
                 self.advance();
 
                 Expression::Identifier(name)
             }
 
-            _ => panic!("Expected an expression but got {:?} choom!", self.current()),
+            Some(Token::LeftParen) => {
+                self.advance();
+
+                let expression = self.parse_expression();
+
+                match self.current() {
+                    Some(Token::RightParen) => {}
+                    other => panic!("Expected ')' got {:?}", other),
+                };
+                self.advance();
+
+                expression
+            }
+
+            other => panic!("Expected an expression but got {:?} choom!", other),
         }
     }
 }

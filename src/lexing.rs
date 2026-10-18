@@ -1,7 +1,7 @@
 use logos::Logos;
 
 #[derive(Logos, Debug, PartialEq, Clone)]
-#[logos(skip r"[ \t\n\f]+")] // Ignore this regex pattern between tokens
+#[logos(skip r"[ \t\n\f]+")] //ignore this regex pattern between tokens
 pub enum Token {
     #[token("just_int_preem")]
     Int,
@@ -14,6 +14,16 @@ pub enum Token {
 
     #[token("just_string_preem")]
     String,
+
+    //print function
+    #[token("boom")]
+    Boom,
+
+    #[token("(")]
+    LeftParen,
+
+    #[token(")")]
+    RightParen,
 
     #[regex("[a-zA-Z_][a-zA-Z0-9_]*", |lex| lex.slice().to_string())]
     Identifier(String),

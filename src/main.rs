@@ -1,24 +1,36 @@
+mod interpreter;
 mod lexing;
 mod parser;
 
+use interpreter::Interpreter;
 use lexing::Token;
 use logos::Logos;
 use parser::Parser;
+use std::env;
+use std::fs;
 
 fn main() {
-    let source = "just_int_preem x = 20;";
+    //get the arguments passed to our interpreter
+    let args: Vec<String> = env::args().collect();
 
-    let lexer = Token::lexer(source);
+    //make sure the user gave us a filename
+    if args.len() < 2 {
+        println!("Usage: cargo run <filename> or nothing will happen choom");
+        return;
+    }
+
+    let filename = &args[1];
+
+    //read the entire file into a String
+    let source = fs::read_to_string(filename).expect("Could not read the file");
+
+    let lexer = Token::lexer(&source);
 
     let tokens: Vec<Token> = lexer.map(|token| token.unwrap()).collect();
-
-    println!("TOKENS:");
-    println!("{tokens:?}");
 
     let mut parser = Parser::new(tokens);
 
     let ast = parser.parse();
-
-    println!("AST:");
-    println!("{ast:#?}");
+    let interpreter = Interpreter::new();
+    interpreter.execute(ast);
 }

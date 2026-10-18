@@ -1,12 +1,26 @@
 use crate::lexing::Token;
 
 #[derive(Debug)]
+pub enum Expression {
+    Number(i32),
+    Identifier(String),
+
+    Binary {
+        left: Box<Expression>,
+        operator: Token,
+        right: Box<Expression>,
+    },
+}
+
+#[derive(Debug)]
 pub enum Statement {
     VariableDeclaration {
         var_type: Token,
         name: String,
-        value: i32,
+        value: Expression,
     },
+
+    Boom(Expression),
 }
 
 pub struct Parser {
@@ -31,28 +45,39 @@ impl Parser {
     }
 
     pub fn parse(&mut self) -> Statement {
-        let var_type = self.tokens[self.position].clone();
-        self.position += 1;
+        match self.current() {
+            Token::Boom => self.parse_boom(),
 
-        let name = match &self.tokens[self.position] {
+            Token::Int | Token::Float | Token::Bool | Token::String => self.parse_variable(),
+
+            _ => panic!("Unexpected token"),
+        }
+    }
+
+    fn parse_variable(&mut self) -> Statement {
+        // Get the type: just_int_preem
+        let var_type = self.current().clone();
+        self.advance();
+
+        // Get the variable name: x
+        let name = match self.current() {
             Token::Identifier(name) => name.clone(),
             _ => panic!("Expected an identifier u dumbass"),
         };
-        self.position += 1;
+        self.advance();
 
-        match &self.tokens[self.position] {
+        // Expect =
+        match self.current() {
             Token::Equals => {}
             _ => panic!("Expected '=' like come on"),
         };
-        self.position += 1;
+        self.advance();
 
-        let value = match &self.tokens[self.position] {
-            Token::Number(number) => *number,
-            _ => panic!("Expected a number, no numb choom? "),
-        };
-        self.position += 1;
+        // Get the value: 20
+        let value = self.parse_expression();
 
-        match &self.tokens[self.position] {
+        // Expect ;
+        match self.current() {
             Token::Semicolon => {}
             _ => panic!("Expected ';' not python choom"),
         };
@@ -61,6 +86,56 @@ impl Parser {
             var_type,
             name,
             value,
+        }
+    }
+
+    fn parse_boom(&mut self) -> Statement {
+        // boom
+        self.advance();
+
+        // (
+        match self.current() {
+            Token::LeftParen => {}
+            _ => panic!("Expected '(' after boom"),
+        };
+        self.advance();
+
+        // expression inside ()
+        let expression = self.parse_expression();
+
+        // )
+        match self.current() {
+            Token::RightParen => {}
+            _ => panic!("Expected ')' after boom expression"),
+        };
+        self.advance();
+
+        // ;
+        match self.current() {
+            Token::Semicolon => {}
+            _ => panic!("Expected ';' after boom"),
+        };
+
+        Statement::Boom(expression)
+    }
+
+    fn parse_expression(&mut self) -> Expression {
+        match self.current() {
+            Token::Number(number) => {
+                let value = *number;
+                self.advance();
+
+                Expression::Number(value)
+            }
+
+            Token::Identifier(name) => {
+                let name = name.clone();
+                self.advance();
+
+                Expression::Identifier(name)
+            }
+
+            _ => panic!("Expected an expression but got {:?} choom!", self.current()),
         }
     }
 }

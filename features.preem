@@ -1,0 +1,59 @@
+just_int_preem x = 10;
+just_int_preem y = 32;
+boom(x + y);
+boom("----------------");
+
+just_string_preem greeting = "hello " + "choom";
+boom(greeting);
+
+just_float_preem price = 3.5 + 1.5;
+just_float_preem half = 9.0 / 2.0;
+boom(price);
+boom(half);
+boom(1.5 < 2.0);
+
+just_bool_preem alive = nova;
+just_bool_preem dead = flatline;
+boom(alive);
+boom(dead);
+boom(!dead);
+
+boom(x < y);
+boom(x == 10);
+boom(x != y);
+
+gig grade(just_int_preem score) -> just_string_preem {
+    huh (score >= 90) { sendBack "preem"; }
+    whatif (score >= 50) { sendBack "ok choom"; }
+    nah { sendBack "flatline"; }
+}
+boom(grade(95));
+boom(grade(70));
+boom(grade(10));
+
+just_int_preem i = 0;
+keepAtIt (nova) {
+    i = i + 1;
+    huh (i == 3) { stopIt; }
+}
+boom(i);
+
+gig add(just_int_preem a, just_int_preem b) -> just_int_preem { sendBack a + b; }
+boom(add(20, 22));
+
+gig fact(just_int_preem n) -> just_int_preem {
+    huh (n == 0) { sendBack 1; }
+    sendBack n * fact(n - 1);
+}
+boom(fact(5));
+
+gig scale(just_float_preem value, just_float_preem factor) -> just_float_preem {
+    sendBack value * factor;
+}
+boom(scale(2.0, 3.5));
+
+gig announce(just_string_preem text) -> just_void_preem {
+    boom(text);
+    sendBack;
+}
+announce("gig done");

@@ -1,6 +1,7 @@
 mod interpreter;
 mod lexing;
 mod parser;
+mod types;
 
 use interpreter::Interpreter;
 use lexing::Token;
